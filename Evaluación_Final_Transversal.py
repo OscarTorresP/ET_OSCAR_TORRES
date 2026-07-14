@@ -1,3 +1,102 @@
+def eliminar_prenda(codigo,prendas,bodega):
+    if buscar_codigo(codigo,bodega):
+        del prendas[codigo]
+        del bodega[codigo]
+        return True
+    return False
+def agregar_prenda(nuevo_codigo, nombre, categoria, talla, color, material, unisex_b,precio, unidades,prendas,bodega):
+    if not buscar_codigo(nuevo_codigo,bodega):
+        prendas[nuevo_codigo]=[nombre,categoria,talla,color,material,unisex_b]
+        bodega[nuevo_codigo]=[precio,unidades]
+        return True
+    return False
+def valida_codigo(nuevo_codigo,bodega):
+    if not buscar_codigo(nuevo_codigo,bodega):
+        vacio=0
+        for letra in nuevo_codigo:
+            if letra == " ":
+                vacio+=1
+        if nuevo_codigo!="" and len(nuevo_codigo)!=vacio:
+            return True
+        else:
+            return False
+    return False
+def valida_nombre(nombre):
+        vacio=0
+        for letra in nombre:
+            if letra == " ":
+                vacio+=1
+        if nombre!="" and len(nombre)!=vacio:
+            return True
+        return False
+def valida_categoria(categoria):
+        vacio=0
+        for letra in categoria:
+            if letra == " ":
+                vacio+=1
+        if categoria!="" and len(categoria)!=vacio:
+            return True
+        return False
+def valida_talla(talla):
+        vacio=0
+        for letra in talla:
+            if letra == " ":
+                vacio+=1
+        if talla!="" and len(talla)!=vacio:
+            return True
+        return False
+def valida_color(color):
+        vacio=0
+        for letra in color:
+            if letra == " ":
+                vacio+=1
+        if color!="" and len(color)!=vacio:
+            return True
+        return False
+def valida_material(material):
+        vacio=0
+        for letra in material:
+            if letra == " ":
+                vacio+=1
+        if material!="" and len(material)!=vacio:
+            return True
+        return False
+def es_unisex(unisex):
+    if unisex.lower() == "s":
+        return True
+    elif unisex.lower() == "n":
+        return False
+    else:
+        return -1
+def valida_precio(precio):
+    try:
+        precio=int(precio)
+        if precio>0:
+            return True
+        else:
+            return False
+    except ValueError:
+        return False        
+def valida_unidades(unidades):
+        try:
+            unidades=int(unidades)
+            if unidades>=0:
+                return True
+            else:
+                return False
+        except ValueError:
+            return False 
+def actualizar_precio(codigo, nuevo_precio,bodega):
+    if buscar_codigo(codigo,bodega):
+        for clave, valor in bodega.items():
+            if codigo.upper()==clave.upper():
+                valor[0]=nuevo_precio
+        return True
+    return False
+def buscar_codigo(codigo,bodega):
+    if codigo in bodega:
+        return True
+    return False
 def busqueda_precio(p_min, p_max,prendas,bodega):
     busqueda=[]
     for clave,valor in bodega.items():
@@ -35,16 +134,12 @@ def menu():
 ==========================================''')
 def main():
     prendas = {
-    'S001': ['Polera Basica', 'polera', 'M', 'negro', 'algodon',
-    True],
+    'S001': ['Polera Basica', 'polera', 'M', 'negro', 'algodon',True],
     'S002': ['Jeans Slim', 'pantalon', 'L', 'azul', 'denim', False],
-    'S003': ['Chaqueta Urban', 'chaqueta', 'M', 'gris', 'poliester',
-    True],
+    'S003': ['Chaqueta Urban', 'chaqueta', 'M', 'gris', 'poliester',True],
     'S004': ['Vestido Sol', 'vestido', 'S', 'rojo', 'lino', False],
-    'S005': ['Poleron Cozy', 'poleron', 'XL', 'verde', 'algodon',
-    True],
-    'S006': ['Camisa Formal', 'camisa', 'M', 'blanco', 'algodon',
-    False]
+    'S005': ['Poleron Cozy', 'poleron', 'XL', 'verde', 'algodon',True],
+    'S006': ['Camisa Formal', 'camisa', 'M', 'blanco', 'algodon',False]
     }
     bodega = {
     'S001': [7990, 12],
@@ -74,11 +169,68 @@ def main():
                 else:
                     print("El precio minimo no puede ser mayor al maximo.\n")               
         elif opcion ==3:
-            pass
+            while True:
+                codigo=input("Indique el codigo de la prenda para actualizar el precio: ").upper()
+                try:
+                    nuevo_precio=int(input("Ingrese el nuevo precio para la prenda: "))
+                except ValueError:
+                    print("Ingrese solo numeros.")
+                if actualizar_precio(codigo, nuevo_precio,bodega):
+                    print("Precio actualizado")
+                else:
+                    print("El código no existe")
+                otro_cambio=input("¿Desea actualizar otro precio (s/n)?: ").lower()
+                if otro_cambio=="n":
+                    break
         elif opcion ==4:
-            pass
+            nuevo_codigo=input("Ingrese el nuevo codigo para la prenda: ").upper()
+            codigo_b=valida_codigo(nuevo_codigo,bodega)
+            nombre=input("Ingrese el nombre de la prenda: ").lower()
+            nombre_b=valida_nombre(nombre)
+            categoria=input("Ingrese la categoria de la prenda: ").lower()
+            categoria_b=valida_categoria(categoria)
+            talla=input("Ingrese la talla de la prenda: ").upper()
+            talla_b=valida_talla(talla)
+            color=input("Ingrese el color de la prenda: ").lower()
+            color_b=valida_color(color)
+            material=input("Ingrese el material de la prenda: ").lower()
+            material_b=valida_material(material)
+            unisex=input("La prenda es unisex (s/n)?: ").lower()
+            unisex_b=es_unisex(unisex)
+            precio=input("Ingrese el precio de la nueva prenda: ")
+            precio_b=valida_precio(precio)
+            unidades=input("Indique la cantidad de unidades de la nueva prenda: ")
+            unidades_b=valida_unidades(unidades)
+            if codigo_b and nombre_b and categoria_b and talla_b and color_b and material_b and unisex!=-1 and precio_b and unidades_b:
+                if agregar_prenda(nuevo_codigo, nombre, categoria, talla, color, material, unisex_b,precio, unidades,prendas,bodega):
+                    print("Prenda agregada")
+                else:
+                    print("El código ya existe")
+            else:
+                if not codigo_b:
+                    print("El codigo no debe estar en uso,tampoco debe estar vacio ni ser solo espacios en blanco.")
+                if not nombre_b:
+                    print("El nombre no debe estar vacio ni ser solo espacios en blanco.")
+                if not categoria_b:
+                    print("La categoria no debe estar vacio ni ser solo espacios en blanco.")
+                if not talla_b:
+                    print("La talla no debe estar vacio ni ser solo espacios en blanco.")
+                if not color_b:
+                    print("El color no debe estar vacio ni ser solo espacios en blanco.")
+                if not material_b:
+                    print("El material no debe estar vacio ni ser solo espacios en blanco.")
+                if unisex_b==-1:
+                    print("Solo debe introducir 's' o 'n'.")
+                if not precio_b:
+                    print("El precio debe ser un entero mayor a cero.")
+                if not unidades_b:
+                    print("La cantidad de unidades debe ser un entero mayor o igual a cero.")
         elif opcion ==5:
-            pass
+            elimina_prenda=input("ingrese el codigo de la prende que desea eliminar: ").upper()
+            if eliminar_prenda(elimina_prenda,prendas,bodega):
+                print("Prenda eliminada")
+            else:
+                print("El código no existe")
         elif opcion ==6:
             print("Programa finalizado.")
             break
